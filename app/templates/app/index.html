@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncPlay — Вместе смотрим</title>
+<link rel="stylesheet" href="{% static 'app/css/base.css' %}">
+<link rel="stylesheet" href="{% static 'app/css/index.css' %}">
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+</head>
+<body>
+
+<div class="logo">Sync<span>Play</span></div>
+<p class="tagline">Смотрим вместе, в одно и то же время</p>
+
+<div class="card">
+  <h2>Создать или войти в комнату</h2>
+
+  <div class="field">
+    <label>Ваше имя</label>
+    <input type="text" id="nameInput" placeholder="Например: Алишер" maxlength="30">
+  </div>
+
+  <div class="field">
+    <label>Название комнаты</label>
+    <input type="text" id="roomInput" placeholder="movie-night" maxlength="30">
+  </div>
+
+  {% if videos %}
+  <div class="field">
+    <label>Видеофайл (необязательно)</label>
+    <select id="videoSelect">
+      <option value="">— выбрать потом —</option>
+      {% for v in videos %}
+      <option value="{{ v }}">{{ v }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <button class="btn" onclick="joinRoom()">Войти в комнату →</button>
+  <p class="hint">Поделитесь ссылкой на комнату со зрителями</p>
+</div>
+
+<script src="{% static 'app/js/index.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[Unit]
+Description=SyncPlay Daphne ASGI server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/path/to/syncplay       # ← замени
+ExecStart=/path/to/venv/bin/daphne \     # ← замени
+    -b 127.0.0.1 \
+    -p 8000 \
+    config.asgi:application
+Restart=always
+RestartSec=3
+Environment=DJANGO_SETTINGS_MODULE=config.settings
+
+[Install]
+WantedBy=multi-user.target

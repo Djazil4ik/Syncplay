@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap');
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #080910;
+    --surface: #0f1018;
+    --panel: #13141c;
+    --border: #1c1e2b;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --text: #dde0f0;
+    --muted: #5a5e7a;
+    --green: #4ade80;
+    --red: #f87171;
+    --chat-bg: #0d0e16;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    padding: .3rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    transition: background .15s, color .15s;
+    flex-shrink: 0;
+}
+
+.btn-icon:hover {
+    background: var(--border);
+    color: var(--accent2);
+}
+
+.btn-icon svg {
+    display: block;
+}

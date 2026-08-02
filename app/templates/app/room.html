@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SyncPlay — {{ room_name }}</title>
+<link rel="stylesheet" href="{% static 'app/css/base.css' %}">
+<link rel="stylesheet" href="{% static 'app/css/room.css' %}">
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <a class="logo" href="/">Sync<span>Play</span></a>
+  <div class="room-badge">комната: <b>{{ room_name }}</b></div>
+
+  <button class="btn-icon" id="copyLinkBtn" title="Скопировать ссылку">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+    </svg>
+  </button>
+
+  <div class="sync-dot syncing" id="syncDot">
+    <div class="dot"></div>
+    <span class="label" id="syncLabel">подключение…</span>
+  </div>
+</header>
+
+<!-- ── PLAYER ── -->
+<div class="player-wrap">
+  <div class="video-container" id="videoContainer">
+    <div class="no-video" id="noVideo">
+      <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M15 10l4.553-2.069A1 1 0 0121 8.845v6.31a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+      </svg>
+      <p>Выберите видео из списка,<br>вставьте ссылку YouTube<br>или загрузите файл</p>
+    </div>
+    <video id="videoEl" preload="metadata" style="display:none"></video>
+    <div id="youtubePlayer"></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="progress-wrap" id="progressWrap">
+      <div id="progressBar"></div>
+      <input type="range" id="progressInput" min="0" max="100" step="0.01" value="0">
+    </div>
+
+    <div class="ctrl-row">
+      <!-- Play/Pause -->
+      <button class="btn-icon" id="playBtn" title="Пробел">
+        <svg id="playIcon" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+
+      <!-- Skip -10 -->
+      <button class="btn-icon" id="skipBackBtn" title="-10 сек">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+          <text x="8" y="15" font-size="5" fill="currentColor" font-family="sans-serif">10</text>
+        </svg>
+      </button>
+
+      <!-- Skip +10 -->
+      <button class="btn-icon" id="skipFwdBtn" title="+10 сек">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/>
+          <text x="8" y="15" font-size="5" fill="currentColor" font-family="sans-serif">10</text>
+        </svg>
+      </button>
+
+      <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+
+      <!-- Volume -->
+      <div class="volume-wrap">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+        </svg>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1">
+      </div>
+
+      <!-- File load -->
+      <div class="source-controls">
+        <button class="file-btn" id="fileTriggerBtn">📁 Файл</button>
+        <input type="file" id="fileInput" accept="video/*">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <!-- Viewers -->
+  <div class="viewers-panel">
+    <h3>Зрители (<span id="viewerCount">0</span>)</h3>
+    <div id="viewersList"></div>
+  </div>
+
+  <!-- YouTube link -->
+  <div class="youtube-panel">
+    <h3>Ссылка YouTube</h3>
+    <div class="youtube-input-row">
+      <input type="text" id="youtubeInput" placeholder="https://youtube.com/watch?v=…">
+      <button id="youtubeLoadBtn">▶</button>
+    </div>
+  </div>
+
+  <!-- Server video list -->
+  <div class="video-panel">
+    <h3>Видео на сервере</h3>
+    <div id="videoItems"><p style="font-size:.75rem;color:var(--muted)">загрузка…</p></div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-panel">
+    <h3>Чат</h3>
+    <div id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Написать…" maxlength="300">
+      <button id="chatSend">→</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  // Values injected by Django — read by room.js
+  const ROOM_NAME  = '{{ room_name }}';
+  const INIT_VIDEO = '{{ video }}';
+</script>
+<script src="{% static 'app/js/room.js' %}"></script>
+</body>
+</html>

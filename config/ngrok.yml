@@ -1,0 +1,12 @@
+# ~/.config/ngrok/ngrok.yml  (или ngrok.yml в папке проекта)
+# Документация: https://ngrok.com/docs/agent/config/
+
+version: "2"
+authtoken: YOUR_NGROK_AUTHTOKEN   # ngrok config add-authtoken <token>
+
+tunnels:
+  syncplay:
+    proto: http
+    addr: 80                       # Nginx слушает 80, который проксирует на Daphne:8000
+    # Важно: WebSocket tunneling включён по умолчанию на ngrok
+    # Бесплатный план: один туннель, рандомный субдомен вида abc123.ngrok-free.app
