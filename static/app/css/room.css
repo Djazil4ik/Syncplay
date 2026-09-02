@@ -565,7 +565,8 @@ video {
    RESPONSIVE
    Desktop  : > 900px   — sidebar 300px fixed
    Tablet   : 601–900px — sidebar narrows to 240px, stays on the side
-   Mobile   : ≤ 600px   — sidebar collapses below player
+   Mobile   : ≤ 600px   — player and sidebar split the screen vertically,
+              each getting a real share of the viewport height
    ══════════════════════════════════════════════════════════════════════ */
 
 /* Tablet: narrower side column, everything stays usable including chat */
@@ -609,7 +610,10 @@ video {
     }
 }
 
-/* Mobile: stack sidebar below player */
+/* Mobile: stack sidebar below player, both get a fair share of height.
+   Fixes the "player is the size of a small pickle" issue caused by the
+   old `min-height: 40vw` + fixed `60vh` sidebar combo, which left the
+   player with barely any vertical room on tall phones. */
 @media (max-width: 600px) {
     body {
         grid-template-columns: 1fr;
@@ -617,18 +621,43 @@ video {
             "header"
             "player"
             "sidebar";
-        grid-template-rows: auto 1fr auto;
-        overflow-y: auto;
-    }
-
-    .sidebar {
-        height: 60vh;
-        border-left: none;
-        border-top: 1px solid var(--border);
+        /* player gets the majority share, sidebar gets the rest —
+           both are flexible (minmax 0) so neither can overflow */
+        grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr);
+        overflow: hidden;
     }
 
     .player-wrap {
-        min-height: 40vw;
+        min-height: 0;
+    }
+
+    .video-container {
+        min-height: 0;
+    }
+
+    .sidebar {
+        min-height: 0;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        /* let the whole sidebar (viewers/youtube/video list/chat)
+           scroll as one column so everything is reachable, including
+           the chat, without needing extra height */
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* chat-panel no longer needs to fight for the remaining space —
+       it grows with its content and the sidebar scrolls past it */
+    .chat-panel {
+        flex: none;
+        min-height: 320px;
+    }
+
+    #chatMessages {
+        /* fixed viewing height for messages within the scrolling sidebar,
+           so the message list still scrolls independently */
+        flex: none;
+        max-height: 45vh;
     }
 
     .volume-wrap {
@@ -637,5 +666,35 @@ video {
 
     .source-controls {
         margin-left: 0;
+    }
+}
+
+/* Landscape phones: width is more valuable than height for the player,
+   so let the sidebar shrink further */
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+    body {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "header"
+            "player"
+            "sidebar";
+        grid-template-rows: auto minmax(0, 4fr) minmax(0, 1fr);
+    }
+
+    .sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .chat-panel {
+        flex: none;
+        min-height: 240px;
+    }
+
+    #chatMessages {
+        flex: none;
+        max-height: 35vh;
     }
 }
